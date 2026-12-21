@@ -1,7 +1,8 @@
 """Fill sentence templates with synthetic values and record exact gold spans.
 
 Usage:
-    python -m indiapii_shield.synth.generator --n-clean 600 --n-noisy 300 --seed 42
+    python -m indiapii_shield.synth.generator                      # dev set
+    python -m indiapii_shield.synth.generator --split test         # held-out test set
 """
 
 from __future__ import annotations
@@ -19,7 +20,9 @@ from indiapii_shield.synth import values as V
 
 # {SLOT} placeholders. A trailing digit means "a second, different value of
 # the same type" (PERSON2), while repeating {PERSON} reuses the same value.
-TEMPLATES: list[tuple[str, str]] = [
+#
+# DEV templates: used while building and tuning detectors and context rules.
+DEV_TEMPLATES: list[tuple[str, str]] = [
     ("complaint", "Hi, I'm {PERSON} from {LOCATION}. My Aadhaar is {AADHAAR} and my phone is {PHONE}. My refund of {AMOUNT} is 3 weeks late (order {ORDER_REF}). Please help."),
     ("kyc", "KYC details: Name: {PERSON}, PAN: {PAN}, Aadhaar: {AADHAAR}, Address: {LOCATION} - {PIN_CODE}. Contact {EMAIL}."),
     ("chat_upi", "hey can u send {AMOUNT} to {UPI}? it's for {PERSON}'s birthday gift. call me on {PHONE} if it fails"),
@@ -37,6 +40,26 @@ TEMPLATES: list[tuple[str, str]] = [
     ("verification", "Verification: Aadhaar {AADHAAR}, mobile {PHONE}, email {EMAIL}, PAN {PAN}."),
     ("delivery", "Delivery for {PERSON} at {LOCATION}, PIN {PIN_CODE}. OTP {OTP}. Call {PHONE} on arrival."),
 ]
+
+# HELD-OUT TEST templates: different wording and layouts. Written before the
+# context rules and never used to tune them; only for final measurement.
+TEST_TEMPLATES: list[tuple[str, str]] = [
+    ("t_booking", "Booking ID {ORDER_REF} confirmed. Guest: {PERSON}, mobile {PHONE}. Check-in at Hotel Sunrise, {LOCATION} on {DATE}."),
+    ("t_code_no_pii", "{OTP} is your verification code. It is valid for 10 minutes. Never share this code."),
+    ("t_signature", "Regards,\n{PERSON}\n{EMAIL} | {PHONE}"),
+    ("t_shipping", "Shipping address: 14, MG Road, {LOCATION}, {PIN_CODE}. Consignment no. {ORDER_REF}. COD amount {AMOUNT}."),
+    ("t_utr", "UTR {ORDER_REF}: {AMOUNT} credited from {PERSON} via {UPI} on {DATE}."),
+    ("t_patient", "Patient: {PERSON} | Age 34 | UID {AADHAAR} | Ward 7, {LOCATION} Civil Hospital"),
+    ("t_kyc_chat", "Pls update my KYC. pan {PAN}, aadhar {AADHAAR}. my mail is {EMAIL}"),
+    ("t_beneficiary", "Beneficiary {PERSON2} added. IFSC {IFSC}. Transfer limit {AMOUNT}. Ticket {TICKET}."),
+    ("t_code_delivery", "Code {OTP} for your order of {AMOUNT}. Delivery to {LOCATION} - {PIN_CODE} tomorrow."),
+    ("t_lease", "Lease signed by {PERSON} and {PERSON2} for a flat in {LOCATION}. Deposit {AMOUNT}, receipt {TXN}."),
+    ("t_refund", "Contact {PERSON} at {PHONE} or {UPI} for the refund of {AMOUNT}."),
+    ("t_policy", "Policy {ORDER_REF} renewed on {DATE}. Premium {AMOUNT}. Nominee: {PERSON2}."),
+]
+
+TEMPLATE_SETS = {"dev": DEV_TEMPLATES, "test": TEST_TEMPLATES}
+TEMPLATES = DEV_TEMPLATES  # backwards-compatible name
 
 SLOT_RE = re.compile(r"\{([A-Z_]+?)(\d?)\}")
 
@@ -62,7 +85,8 @@ class Example:
 
 
 class Generator:
-    def __init__(self, seed: int) -> None:
+    def __init__(self, seed: int, templates: list[tuple[str, str]] = DEV_TEMPLATES) -> None:
+        self.templates = templates
         self.rng = random.Random(seed)
         self.fake = Faker("en_IN")
         self.fake.seed_instance(seed)
@@ -92,7 +116,7 @@ class Generator:
         raise ValueError(f"no generator for {entity}")
 
     def make(self, idx: int, variant: str) -> Example:
-        template_id, template = self.rng.choice(TEMPLATES)
+        template_id, template = self.rng.choice(self.templates)
         filled: dict[str, tuple[str, str, str | None]] = {}  # slot -> (text, fmt, entity)
         # Pick the main person up front, so UPI IDs and emails can be built from
         # their name even when those slots come before {PERSON} in the template.
@@ -133,8 +157,8 @@ class Generator:
         return ex
 
 
-def generate(n_clean: int, n_noisy: int, seed: int) -> list[Example]:
-    gen = Generator(seed)
+def generate(n_clean: int, n_noisy: int, seed: int, split: str = "dev") -> list[Example]:
+    gen = Generator(seed, TEMPLATE_SETS[split])
     return [gen.make(i, "clean") for i in range(n_clean)] + [
         gen.make(i, "noisy") for i in range(n_noisy)
     ]
@@ -160,15 +184,18 @@ def load_jsonl(path: Path) -> list[Example]:
 
 def main() -> None:
     p = argparse.ArgumentParser(description="Generate the synthetic Indian-PII dataset.")
+    p.add_argument("--split", choices=sorted(TEMPLATE_SETS), default="dev")
     p.add_argument("--n-clean", type=int, default=600)
     p.add_argument("--n-noisy", type=int, default=300)
-    p.add_argument("--seed", type=int, default=42)
-    p.add_argument("--out", type=Path, default=Path("data/generated/dataset.jsonl"))
+    p.add_argument("--seed", type=int, default=None, help="default: 42 for dev, 1234 for test")
+    p.add_argument("--out", type=Path, default=None)
     a = p.parse_args()
-    examples = generate(a.n_clean, a.n_noisy, a.seed)
-    save_jsonl(examples, a.out)
+    seed = a.seed if a.seed is not None else {"dev": 42, "test": 1234}[a.split]
+    out = a.out or Path(f"data/generated/{'dataset' if a.split == 'dev' else 'test'}.jsonl")
+    examples = generate(a.n_clean, a.n_noisy, seed, a.split)
+    save_jsonl(examples, out)
     n_spans = sum(len(e.spans) for e in examples)
-    print(f"Wrote {len(examples)} examples ({n_spans} gold PII spans) to {a.out}")
+    print(f"Wrote {len(examples)} {a.split} examples ({n_spans} gold PII spans) to {out}")
 
 
 if __name__ == "__main__":
