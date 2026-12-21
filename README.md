@@ -4,8 +4,8 @@ A library and local proxy that detects personal information in LLM prompts
 (with a focus on Indian identifiers), masks it with consistent placeholders
 before the model sees it, and restores the real values in the answer.
 
-**Status:** step 4 of 9 (NER for names and places, context rules). All
-data used in this project is synthetic.
+**Status:** step 5 of 9 (pseudonymize and restore). All data used in this
+project is synthetic.
 
 ## What it detects so far
 
@@ -53,6 +53,17 @@ Detect PII in a piece of text:
 uv run python -m indiapii_shield "My Aadhaar is 2345 6789 0128, call +91 98765 43210"
 ```
 
+Mask a piece of text (placeholders such as `[PERSON_1]`), then restore it:
+
+```bash
+uv run python -m indiapii_shield --mask "Hi, I'm Priya Sharma from Pune. My Aadhaar is 2345 6789 0128."
+```
+
+The same value always gets the same placeholder within one conversation.
+The mapping is kept only in memory. Restoring also accepts common ways a
+model mangles placeholders (`[PERSON 1]`, `{PERSON_1}`, `person_1`) and
+reports any placeholder it does not recognise.
+
 ## Evaluate
 
 Generate the dev set (templates used while building the rules) and the
@@ -74,6 +85,12 @@ uv run python -m indiapii_shield.eval.report
 
 Results: `reports/comparison.md` (summary) and one report per detector and
 split in `reports/`.
+
+Check that detect → mask → restore gives back every original text:
+
+```bash
+uv run python -m indiapii_shield.eval.roundtrip
+```
 
 ## Test
 
