@@ -4,8 +4,20 @@ A library and local proxy that detects personal information in LLM prompts
 (with a focus on Indian identifiers), masks it with consistent placeholders
 before the model sees it, and restores the real values in the answer.
 
-**Status:** step 1 of 9 (skeleton, config, tests). All data used in this
-project is synthetic.
+**Status:** step 2 of 9 (pattern detectors for Indian identifiers). All
+data used in this project is synthetic.
+
+## What it detects so far
+
+| Type | Example (synthetic) | How |
+|------|---------------------|-----|
+| Aadhaar-style number | `2345 6789 0128` | 12 digits + Verhoeff checksum |
+| PAN | `ABCPK1234F` | format + holder-type letter |
+| Mobile phone | `+91 98765 43210` | +91/0 prefix, 6–9 start, common groupings |
+| UPI ID | `priya.s@okaxis` | `name@handle`, higher score for known handles |
+| IFSC | `SBIN0001234` | 4 letters + `0` + 6 characters |
+| Email | `priya@example.com` | standard pattern |
+| PIN code | `411001` | 6 digits, low confidence (no context yet) |
 
 ## Requirements
 
@@ -24,6 +36,12 @@ Print the version and active settings:
 
 ```bash
 uv run python -m indiapii_shield
+```
+
+Detect PII in a piece of text:
+
+```bash
+uv run python -m indiapii_shield "My Aadhaar is 2345 6789 0128, call +91 98765 43210"
 ```
 
 ## Test
