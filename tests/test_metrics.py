@@ -2,7 +2,7 @@
 
 import pytest
 
-from indiapii_shield.eval.metrics import Counts, evaluate
+from indiapii_shield.eval.metrics import Counts, coverage, evaluate
 from indiapii_shield.spans import EntityType, Span
 from indiapii_shield.synth.generator import Example, LabeledSpan
 
@@ -76,3 +76,20 @@ def test_overall_sums_types():
     r = evaluate([ex_with_phone()], fixed_predictor(PHONE_EXACT, PIN_ON_OTP))
     o = r.overall(["PHONE", "PIN_CODE"])
     assert (o.tp, o.fp, o.fn) == (1, 1, 0)
+
+
+# --- coverage / leak rate -------------------------------------------------
+
+
+def test_coverage_ignores_type_and_spaces():
+    ex = Example(id="c", template="t", variant="clean", text="id 2345 6789",
+                 spans=[LabeledSpan(3, 12, "AADHAAR", "2345 6789", "space")])
+    # Two predictions of the WRONG type that together cover every digit.
+    preds = [Span(3, 7, EntityType.PHONE, "2345", 0.5, "t"), Span(8, 12, EntityType.PIN_CODE, "6789", 0.5, "t")]
+    c = coverage([ex], lambda _t: preds)["AADHAAR"]
+    assert (c.total, c.full, c.partial, c.leak_rate) == (1, 1, 0, 0.0)
+
+
+def test_partial_coverage_counts_as_leak():
+    c = coverage([ex_with_phone()], fixed_predictor(PHONE_PARTIAL))["PHONE"]
+    assert (c.full, c.partial, c.leak_rate) == (0, 1, 1.0)

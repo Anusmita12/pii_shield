@@ -95,6 +95,39 @@ def _context(text: str, start: int, end: int, width: int = 25) -> str:
     return f"{left}[[{text[start:end]}]]{right}".replace("\n", "\\n")
 
 
+@dataclass
+class Coverage:
+    """Privacy view: is each gold span hidden by SOME prediction, whatever its type?"""
+
+    total: int = 0
+    full: int = 0  # every character of the gold span is inside some prediction
+    partial: int = 0  # some, but not all, characters are covered
+
+    @property
+    def leak_rate(self) -> float:
+        """Fraction of gold spans with at least one character left visible."""
+        return (self.total - self.full) / self.total if self.total else 0.0
+
+
+def coverage(examples: Iterable[Example], predict) -> dict[str, Coverage]:
+    out: dict[str, Coverage] = defaultdict(Coverage)
+    for ex in examples:
+        covered = [False] * len(ex.text)
+        for p in predict(ex.text):
+            for i in range(p.start, p.end):
+                covered[i] = True
+        for g in ex.spans:
+            # Whitespace inside a span (e.g. "2345 6789") does not leak anything.
+            chars = [covered[i] for i in range(g.start, g.end) if not ex.text[i].isspace()]
+            c = out[g.label]
+            c.total += 1
+            if all(chars):
+                c.full += 1
+            elif any(chars):
+                c.partial += 1
+    return out
+
+
 def evaluate(
     examples: Iterable[Example],
     predict,  # callable: text -> list[Span]
