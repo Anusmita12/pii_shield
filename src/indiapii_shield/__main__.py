@@ -6,7 +6,6 @@
 """
 
 import sys
-from dataclasses import asdict
 
 from indiapii_shield import __version__
 from indiapii_shield.config import Settings
@@ -17,7 +16,7 @@ from indiapii_shield.pseudonymize import Vault
 def show_settings() -> None:
     settings = Settings.from_env()
     print(f"IndiaPII Shield {__version__}")
-    for key, value in asdict(settings).items():
+    for key, value in settings.public_view().items():
         print(f"  {key} = {value}")
 
 

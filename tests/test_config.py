@@ -25,6 +25,9 @@ def test_env_overrides_defaults():
             "INDIAPII_OLLAMA_MODEL": "gemma3:1b",
             "INDIAPII_REQUEST_TIMEOUT_S": "15",
             "INDIAPII_NER_MODEL": "en_core_web_sm",
+            "INDIAPII_HOSTED_BASE_URL": "https://api.example.com/v1/",
+            "INDIAPII_HOSTED_MODEL": "some-model",
+            "INDIAPII_HOSTED_API_KEY": "test-key-not-real",
         }
     )
     assert s.llm_backend == "hosted"  # trimmed and lower-cased
@@ -32,6 +35,7 @@ def test_env_overrides_defaults():
     assert s.ollama_model == "gemma3:1b"
     assert s.request_timeout_s == 15.0
     assert s.ner_model == "en_core_web_sm"
+    assert s.hosted_base_url == "https://api.example.com/v1"
 
 
 def test_unknown_backend_is_rejected():
@@ -49,3 +53,21 @@ def test_settings_are_immutable():
     s = Settings.from_env({})
     with pytest.raises(AttributeError):
         s.ollama_model = "other"  # type: ignore[misc]
+
+
+def test_hosted_backend_requires_url_model_and_key():
+    with pytest.raises(ConfigError, match="HOSTED_API_KEY"):
+        Settings.from_env({"INDIAPII_LLM_BACKEND": "hosted",
+                           "INDIAPII_HOSTED_BASE_URL": "https://api.example.com/v1",
+                           "INDIAPII_HOSTED_MODEL": "m"})
+
+
+def test_echo_backend_allowed():
+    assert Settings.from_env({"INDIAPII_LLM_BACKEND": "echo"}).llm_backend == "echo"
+
+
+def test_api_key_never_shown():
+    s = Settings.from_env({"INDIAPII_HOSTED_API_KEY": "test-key-not-real"})
+    assert "test-key-not-real" not in repr(s)
+    assert "test-key-not-real" not in str(s.public_view())
+    assert s.public_view()["hosted_api_key"] == "set"
