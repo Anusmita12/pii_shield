@@ -14,6 +14,9 @@ class EntityType(str, Enum):
     IFSC = "IFSC"
     EMAIL = "EMAIL"
     PIN_CODE = "PIN_CODE"
+    # Labelled in the synthetic dataset from step 3; detected from step 4 (NER).
+    PERSON = "PERSON"
+    LOCATION = "LOCATION"
 
 
 @dataclass(frozen=True)
