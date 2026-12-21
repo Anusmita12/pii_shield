@@ -4,7 +4,7 @@ A library and local proxy that detects personal information in LLM prompts
 (with a focus on Indian identifiers), masks it with consistent placeholders
 before the model sees it, and restores the real values in the answer.
 
-**Status:** step 2 of 9 (pattern detectors for Indian identifiers). All
+**Status:** step 3 of 9 (synthetic dataset and baseline evaluation). All
 data used in this project is synthetic.
 
 ## What it detects so far
@@ -43,6 +43,21 @@ Detect PII in a piece of text:
 ```bash
 uv run python -m indiapii_shield "My Aadhaar is 2345 6789 0128, call +91 98765 43210"
 ```
+
+## Evaluate
+
+Generate the synthetic dataset (900 examples, fixed seed) and evaluate the
+regex baseline:
+
+```bash
+uv run python -m indiapii_shield.synth.generator
+```
+
+```bash
+uv run python -m indiapii_shield.eval.report
+```
+
+The report is written to `reports/baseline_regex.md` (and `.json`).
 
 ## Test
 
