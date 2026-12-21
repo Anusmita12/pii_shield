@@ -5,7 +5,10 @@ description = "PII masking layer for LLM apps, focused on Indian identifiers"
 readme = "README.md"
 requires-python = ">=3.11,<3.12"
 dependencies = [
+    "en-core-web-lg",
+    "en-core-web-sm",
     "faker>=40.83.0",
+    "spacy>=3.8.21",
 ]
 
 [dependency-groups]
@@ -21,3 +24,7 @@ packages = ["src/indiapii_shield"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+
+[tool.uv.sources]
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
+en-core-web-lg = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_lg-3.8.0/en_core_web_lg-3.8.0-py3-none-any.whl" }

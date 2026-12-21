@@ -9,7 +9,7 @@ from dataclasses import asdict
 
 from indiapii_shield import __version__
 from indiapii_shield.config import Settings
-from indiapii_shield.detectors import detect_all
+from indiapii_shield.detectors import detect
 
 
 def show_settings() -> None:
@@ -20,12 +20,12 @@ def show_settings() -> None:
 
 
 def show_spans(text: str) -> None:
-    spans = detect_all(text)
+    spans = detect(text)
     if not spans:
         print("No PII detected.")
         return
     for s in spans:
-        print(f"{s.start:>4}-{s.end:<4} {s.entity_type.value:<9} {s.score:.2f}  {s.text!r}")
+        print(f"{s.start:>4}-{s.end:<4} {s.entity_type.value:<9} {s.score:.2f}  {s.text!r}  ({s.source})")
 
 
 def main(argv: list[str] | None = None) -> None:

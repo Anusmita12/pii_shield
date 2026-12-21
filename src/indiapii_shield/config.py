@@ -26,6 +26,7 @@ class Settings:
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "llama3.2:3b"
     request_timeout_s: float = 60.0
+    ner_model: str = "en_core_web_lg"
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> "Settings":
@@ -54,4 +55,5 @@ class Settings:
             ollama_base_url=env.get(PREFIX + "OLLAMA_BASE_URL", defaults.ollama_base_url).rstrip("/"),
             ollama_model=env.get(PREFIX + "OLLAMA_MODEL", defaults.ollama_model),
             request_timeout_s=timeout,
+            ner_model=env.get(PREFIX + "NER_MODEL", defaults.ner_model),
         )

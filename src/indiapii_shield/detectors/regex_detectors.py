@@ -119,8 +119,11 @@ def default_detectors() -> list[RegexDetector]:
     ]
 
 
-def detect_all(text: str, detectors: list[RegexDetector] | None = None) -> list[Span]:
-    """Run every detector; return all spans sorted by position (overlaps kept)."""
+def detect_all(text: str, detectors: list | None = None) -> list[Span]:
+    """Run every detector; return all spans sorted by position (overlaps kept).
+
+    Any object with a `detect(text) -> list[Span]` method works as a detector.
+    """
     detectors = default_detectors() if detectors is None else detectors
     spans = [span for d in detectors for span in d.detect(text)]
     return sorted(spans, key=lambda s: (s.start, -s.end, s.entity_type.value))
