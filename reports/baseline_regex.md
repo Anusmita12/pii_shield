@@ -1,8 +1,8 @@
-# Detector evaluation: `baseline_regex`
+# Detector evaluation: `baseline_regex` on the dev set
 
-All data is synthetic. Clean = formats the detectors were designed for. Noisy = realistic formats they were not designed for. PERSON and LOCATION have no detector yet (step 4), so their recall is 0 by construction.
+All data is synthetic. Clean = formats the regexes were designed for. Noisy = realistic formats they were not designed for. The dev set uses the templates the rules were checked on.
 
-## Clean set (600 examples)
+## Clean (600 examples)
 
 ### Strict matching
 
@@ -24,6 +24,8 @@ All data is synthetic. Clean = formats the detectors were designed for. Noisy = 
 
 | Entity | Format | Count |
 |---|---|---:|
+| PERSON | title | 510 |
+| LOCATION | title | 318 |
 
 #### Wrongly flagged (FP) by entity and cause
 
@@ -37,6 +39,12 @@ All data is synthetic. Clean = formats the detectors were designed for. Noisy = 
 
 #### Examples
 
+- FN PERSON (format:title): `r ₹450 to account holder [[Isaac Bakshi]], IFSC UTIB0117550, branc`
+- FN LOCATION (format:title): `IFSC UTIB0117550, branch [[Sambalpur]]. Reference TXN26577442.`
+- FN PERSON (format:title): `Hi, I'm [[Udant Dewan]] from Bongaigaon. My Aadh`
+- FN LOCATION (format:title): `Hi, I'm Udant Dewan from [[Bongaigaon]]. My Aadhaar is 722713332`
+- FN PERSON (format:title): `Rent agreement between [[Gagan Sami]] (Aadhaar 9396 5687 2030)`
+- FN LOCATION (format:title): `IFSC CNRB0077975, branch [[Muzaffarnagar]]. Reference TXN85131999.`
 - FP PIN_CODE (distractor:AMOUNT): `MPK2596D). Monthly rent ₹[[125000]].`
 - FP PIN_CODE (distractor:OTP): `0. Ref 508904077145, OTP [[377932]].`
 - FP PIN_CODE (distractor:OTP): `Your OTP for login is [[348237]]. Do not share it. Order `
@@ -67,7 +75,24 @@ All data is synthetic. Clean = formats the detectors were designed for. Noisy = 
 | **Overall (pattern types)** | 1108 | 1108 | 186 | 0 | 0.856 | 1.000 | 0.923 |
 | **Overall (all types)** | 1936 | 1108 | 186 | 828 | 0.856 | 0.572 | 0.686 |
 
-## Noisy set (300 examples)
+### Leak rate (any-type coverage)
+
+Share of gold spans with at least one non-space character left unmasked.
+
+| Entity | Gold | Fully hidden | Leak rate |
+|---|---:|---:|---:|
+| AADHAAR | 145 | 145 | 0.000 |
+| PAN | 131 | 131 | 0.000 |
+| PHONE | 330 | 330 | 0.000 |
+| UPI | 101 | 101 | 0.000 |
+| IFSC | 83 | 83 | 0.000 |
+| EMAIL | 133 | 133 | 0.000 |
+| PIN_CODE | 185 | 185 | 0.000 |
+| PERSON | 510 | 0 | 1.000 |
+| LOCATION | 318 | 0 | 1.000 |
+| **All** | 1936 | 1108 | 0.428 |
+
+## Noisy (300 examples)
 
 ### Strict matching
 
@@ -89,6 +114,10 @@ All data is synthetic. Clean = formats the detectors were designed for. Noisy = 
 
 | Entity | Format | Count |
 |---|---|---:|
+| PERSON | lower | 131 |
+| PERSON | upper | 129 |
+| LOCATION | upper | 87 |
+| LOCATION | lower | 73 |
 | PIN_CODE | hyphen | 68 |
 | PHONE | paren_plus91 | 48 |
 | PHONE | dot_5_5 | 44 |
@@ -120,21 +149,32 @@ All data is synthetic. Clean = formats the detectors were designed for. Noisy = 
 
 #### Examples
 
+- FN LOCATION (format:upper): ` 704356222253 will reach [[THANJAVUR]] 361-044 by 12/05/2026.`
 - FN PIN_CODE (format:hyphen): `253 will reach THANJAVUR [[361-044]] by 12/05/2026.`
+- FN PERSON (format:lower): `Dear HR, I am [[wakeeta desai]], applying for the analys`
 - FN EMAIL (format:bracket_at): `nalyst role. Reach me at [[wakeetadesai38[at]example.net]] or +91 75638\n83379. My P`
 - FN PHONE (format:line_break): `esai38[at]example.net or [[+91 75638\n83379]]. My PAN is NDPPD 2989 A.`
 - FN PAN (format:spaced): `1 75638\n83379. My PAN is [[NDPPD 2989 A]].`
+- FN PERSON (format:upper): `ppointment confirmed for [[YAMINI SIDHU]] on 16 Sep 2026. Patient `
 - FN PHONE (format:dot_5_5): `Sep 2026. Patient phone: [[91049.54311]]. Hospital: City Care, ne`
+- FN LOCATION (format:lower): `11. Hospital: City Care, [[nellore]] 153-027.`
 - FN PIN_CODE (format:hyphen): `ital: City Care, nellore [[153-027]].`
+- FN PERSON (format:upper): `Ticket #24085: customer [[ISAIAH NARAYANAN]] says UPI payment to isai`
 - FN UPI (format:spaced_at): `ANAN says UPI payment to [[isaiah803 @ ibl]] failed on 02/11/2026. Am`
+- FN PERSON (format:lower): `Send the documents to [[aarini grewal]], naihati 278-187. Mobile`
+- FN LOCATION (format:lower): `uments to aarini grewal, [[naihati]] 278-187. Mobile (+91) 88`
 - FN PIN_CODE (format:hyphen): `o aarini grewal, naihati [[278-187]]. Mobile (+91) 88124 2689`
 - FN PHONE (format:paren_plus91): ` naihati 278-187. Mobile [[(+91) 88124 26892]]. Bank IFSC UTIB 0648842.`
 - FN IFSC (format:spaced): `) 88124 26892. Bank IFSC [[UTIB 0648842]].`
+- FN PERSON (format:upper): `Can you summarise this: [[CHAKRIKA HANS]] from PHAGWARA reported t`
+- FN LOCATION (format:upper): `this: CHAKRIKA HANS from [[PHAGWARA]] reported that nidra sane`
+- FN PERSON (format:lower): `m PHAGWARA reported that [[nidra sane]] has not repaid INR 45000`
 - FN UPI (format:spaced_at): `paid INR 450000 sent via [[chakrika_769 @ ybl]] on 22 Sep 2026.`
 - FN AADHAAR (format:line_break): ` GABRIEL RATTAN (Aadhaar [[9965 6070\n5304]]) and GIRISH GOYAL (PAN X`
 - FN PAN (format:spaced): `4) and GIRISH GOYAL (PAN [[XCGPR 2394 F]]). Monthly rent Rs. 125,0`
 - FN PAN (format:hyphen): `: Name: LOGAN SOOD, PAN: [[JTCPS-9060-C]], Aadhaar: 9114 8141-0866`
 - FN AADHAAR (format:mixed_sep): `: JTCPS-9060-C, Aadhaar: [[9114 8141-0866]], Address: KULTI - 684.55`
+- FN LOCATION (format:upper): `9114 8141-0866, Address: [[KULTI]] - 684.555. Contact logan`
 - FN PIN_CODE (format:dot): `1-0866, Address: KULTI - [[684.555]]. Contact logan_sood31[at`
 - FN EMAIL (format:bracket_at): `KULTI - 684.555. Contact [[logan_sood31[at]example.com]].`
 - FN PHONE (format:pairs): `Jun 2026. Patient phone: [[+91 75 75 31 51 73]]. Hospital: City Care, NO`
@@ -148,6 +188,7 @@ All data is synthetic. Clean = formats the detectors were designed for. Noisy = 
 - FN PHONE (format:dot_5_5): `81.046. OTP 447553. Call [[73501.75056]] on arrival.`
 - FN AADHAAR (format:dots): `rom SAGAR. My Aadhaar is [[7746.2051.4470]] and my phone is +91 69 1`
 - FN PHONE (format:pairs): `051.4470 and my phone is [[+91 69 18 37 76 17]]. My refund of INR 450 is`
+- FN LOCATION (format:lower): ` this: OJASVI SINHA from [[shahjahanpur]] reported that FINN VORA `
 - FN UPI (format:bracket_at): `t repaid ₹4,500 sent via [[ojasvi.242[at]axl]] on 19 Dec 2026.`
 - FN UPI (format:spaced_at): `paid Rs. 25,000 sent via [[sanya.164 @ ibl]] on 04/02/2026.`
 - FN AADHAAR (format:double_space): ` DEHRADUN. My Aadhaar is [[9897  6104  0288]] and my phone is +91 60 8`
@@ -204,4 +245,21 @@ All data is synthetic. Clean = formats the detectors were designed for. Noisy = 
 | LOCATION | 160 | 0 | 0 | 160 | 0.000 | 0.000 | 0.000 |
 | **Overall (pattern types)** | 586 | 48 | 99 | 538 | 0.327 | 0.082 | 0.131 |
 | **Overall (all types)** | 1006 | 48 | 99 | 958 | 0.327 | 0.048 | 0.083 |
+
+### Leak rate (any-type coverage)
+
+Share of gold spans with at least one non-space character left unmasked.
+
+| Entity | Gold | Fully hidden | Leak rate |
+|---|---:|---:|---:|
+| AADHAAR | 80 | 0 | 1.000 |
+| PAN | 79 | 0 | 1.000 |
+| PHONE | 161 | 0 | 1.000 |
+| UPI | 49 | 0 | 1.000 |
+| IFSC | 40 | 0 | 1.000 |
+| EMAIL | 72 | 0 | 1.000 |
+| PIN_CODE | 105 | 0 | 1.000 |
+| PERSON | 260 | 0 | 1.000 |
+| LOCATION | 160 | 0 | 1.000 |
+| **All** | 1006 | 0 | 1.000 |
 

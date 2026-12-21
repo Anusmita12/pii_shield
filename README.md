@@ -4,7 +4,7 @@ A library and local proxy that detects personal information in LLM prompts
 (with a focus on Indian identifiers), masks it with consistent placeholders
 before the model sees it, and restores the real values in the answer.
 
-**Status:** step 3 of 9 (synthetic dataset and baseline evaluation). All
+**Status:** step 4 of 9 (NER for names and places, context rules). All
 data used in this project is synthetic.
 
 ## What it detects so far
@@ -17,11 +17,20 @@ data used in this project is synthetic.
 | UPI ID | `priya.s@okaxis` | `name@handle`, higher score for known handles |
 | IFSC | `SBIN0001234` | 4 letters + `0` + 6 characters |
 | Email | `priya@example.com` | standard pattern |
-| PIN code | `411001` | 6 digits, low confidence (no context yet) |
+| PIN code | `411001` | 6 digits + context (OTPs, amounts dropped) |
+| Person name | `Priya Sharma` | spaCy NER (`en_core_web_lg`) |
+| Place | `Pune` | spaCy NER (`en_core_web_lg`) |
+
+Numbers that share a shape with harmless numbers (Aadhaar-style, phone,
+PIN code) go through **context rules**: nearby words such as "OTP",
+"order" or "₹" drop them, and "Aadhaar", "PIN" or "mobile" confirm them.
+Overlapping detections are then resolved, so each character belongs to at
+most one entity.
 
 ## Requirements
 
 - macOS / Linux, Python 3.11 (managed by [uv](https://docs.astral.sh/uv/))
+- About 500 MB of disk for the spaCy models (installed by `uv sync`)
 - [Ollama](https://ollama.com) for the local model (needed from step 6)
 
 ## Setup
@@ -46,18 +55,25 @@ uv run python -m indiapii_shield "My Aadhaar is 2345 6789 0128, call +91 98765 4
 
 ## Evaluate
 
-Generate the synthetic dataset (900 examples, fixed seed) and evaluate the
-regex baseline:
+Generate the dev set (templates used while building the rules) and the
+held-out test set (different templates, never used for tuning):
 
 ```bash
 uv run python -m indiapii_shield.synth.generator
 ```
 
 ```bash
+uv run python -m indiapii_shield.synth.generator --split test
+```
+
+Evaluate every detector combination (regex only, + context, + NER, full):
+
+```bash
 uv run python -m indiapii_shield.eval.report
 ```
 
-The report is written to `reports/baseline_regex.md` (and `.json`).
+Results: `reports/comparison.md` (summary) and one report per detector and
+split in `reports/`.
 
 ## Test
 
@@ -75,6 +91,7 @@ All settings have defaults. Override them with environment variables:
 | `INDIAPII_OLLAMA_BASE_URL` | `http://localhost:11434` | where Ollama listens |
 | `INDIAPII_OLLAMA_MODEL` | `llama3.2:3b` | local model name |
 | `INDIAPII_REQUEST_TIMEOUT_S` | `60` | LLM request timeout in seconds |
+| `INDIAPII_NER_MODEL` | `en_core_web_lg` | spaCy model for names and places (`en_core_web_sm` is smaller and weaker) |
 
 Example:
 

@@ -1,0 +1,368 @@
+{
+  "name": "regex_ner",
+  "split": "dev",
+  "results": {
+    "clean_strict": {
+      "AADHAAR": {
+        "tp": 145,
+        "fp": 20,
+        "fn": 0,
+        "precision": 0.8788,
+        "recall": 1.0,
+        "f1": 0.9355
+      },
+      "PAN": {
+        "tp": 131,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "PHONE": {
+        "tp": 330,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.997,
+        "recall": 1.0,
+        "f1": 0.9985
+      },
+      "UPI": {
+        "tp": 101,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "IFSC": {
+        "tp": 83,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "EMAIL": {
+        "tp": 133,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "PIN_CODE": {
+        "tp": 185,
+        "fp": 165,
+        "fn": 0,
+        "precision": 0.5286,
+        "recall": 1.0,
+        "f1": 0.6916
+      },
+      "PERSON": {
+        "tp": 395,
+        "fp": 212,
+        "fn": 115,
+        "precision": 0.6507,
+        "recall": 0.7745,
+        "f1": 0.7073
+      },
+      "LOCATION": {
+        "tp": 92,
+        "fp": 29,
+        "fn": 226,
+        "precision": 0.7603,
+        "recall": 0.2893,
+        "f1": 0.4191
+      },
+      "OVERALL_PATTERN": {
+        "tp": 1108,
+        "fp": 186,
+        "fn": 0,
+        "precision": 0.8563,
+        "recall": 1.0,
+        "f1": 0.9226
+      },
+      "OVERALL_ALL": {
+        "tp": 1595,
+        "fp": 427,
+        "fn": 341,
+        "precision": 0.7888,
+        "recall": 0.8239,
+        "f1": 0.806
+      }
+    },
+    "clean_lenient": {
+      "AADHAAR": {
+        "tp": 145,
+        "fp": 20,
+        "fn": 0,
+        "precision": 0.8788,
+        "recall": 1.0,
+        "f1": 0.9355
+      },
+      "PAN": {
+        "tp": 131,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "PHONE": {
+        "tp": 330,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.997,
+        "recall": 1.0,
+        "f1": 0.9985
+      },
+      "UPI": {
+        "tp": 101,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "IFSC": {
+        "tp": 83,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "EMAIL": {
+        "tp": 133,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "PIN_CODE": {
+        "tp": 185,
+        "fp": 165,
+        "fn": 0,
+        "precision": 0.5286,
+        "recall": 1.0,
+        "f1": 0.6916
+      },
+      "PERSON": {
+        "tp": 435,
+        "fp": 172,
+        "fn": 75,
+        "precision": 0.7166,
+        "recall": 0.8529,
+        "f1": 0.7789
+      },
+      "LOCATION": {
+        "tp": 92,
+        "fp": 29,
+        "fn": 226,
+        "precision": 0.7603,
+        "recall": 0.2893,
+        "f1": 0.4191
+      },
+      "OVERALL_PATTERN": {
+        "tp": 1108,
+        "fp": 186,
+        "fn": 0,
+        "precision": 0.8563,
+        "recall": 1.0,
+        "f1": 0.9226
+      },
+      "OVERALL_ALL": {
+        "tp": 1635,
+        "fp": 387,
+        "fn": 301,
+        "precision": 0.8086,
+        "recall": 0.8445,
+        "f1": 0.8262
+      }
+    },
+    "clean_leak_rate": 0.1271,
+    "noisy_strict": {
+      "AADHAAR": {
+        "tp": 0,
+        "fp": 15,
+        "fn": 80,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "PAN": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 79,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "PHONE": {
+        "tp": 0,
+        "fp": 50,
+        "fn": 161,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "UPI": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 49,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "IFSC": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 40,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "EMAIL": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 72,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "PIN_CODE": {
+        "tp": 0,
+        "fp": 82,
+        "fn": 105,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "PERSON": {
+        "tp": 122,
+        "fp": 81,
+        "fn": 138,
+        "precision": 0.601,
+        "recall": 0.4692,
+        "f1": 0.527
+      },
+      "LOCATION": {
+        "tp": 21,
+        "fp": 14,
+        "fn": 139,
+        "precision": 0.6,
+        "recall": 0.1313,
+        "f1": 0.2154
+      },
+      "OVERALL_PATTERN": {
+        "tp": 0,
+        "fp": 147,
+        "fn": 586,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "OVERALL_ALL": {
+        "tp": 143,
+        "fp": 242,
+        "fn": 863,
+        "precision": 0.3714,
+        "recall": 0.1421,
+        "f1": 0.2056
+      }
+    },
+    "noisy_lenient": {
+      "AADHAAR": {
+        "tp": 0,
+        "fp": 15,
+        "fn": 80,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "PAN": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 79,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "PHONE": {
+        "tp": 48,
+        "fp": 2,
+        "fn": 113,
+        "precision": 0.96,
+        "recall": 0.2981,
+        "f1": 0.455
+      },
+      "UPI": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 49,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "IFSC": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 40,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "EMAIL": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 72,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "PIN_CODE": {
+        "tp": 0,
+        "fp": 82,
+        "fn": 105,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "PERSON": {
+        "tp": 139,
+        "fp": 64,
+        "fn": 121,
+        "precision": 0.6847,
+        "recall": 0.5346,
+        "f1": 0.6004
+      },
+      "LOCATION": {
+        "tp": 21,
+        "fp": 14,
+        "fn": 139,
+        "precision": 0.6,
+        "recall": 0.1313,
+        "f1": 0.2154
+      },
+      "OVERALL_PATTERN": {
+        "tp": 48,
+        "fp": 99,
+        "fn": 538,
+        "precision": 0.3265,
+        "recall": 0.0819,
+        "f1": 0.131
+      },
+      "OVERALL_ALL": {
+        "tp": 208,
+        "fp": 177,
+        "fn": 798,
+        "precision": 0.5403,
+        "recall": 0.2068,
+        "f1": 0.2991
+      }
+    },
+    "noisy_leak_rate": 0.8479
+  }
+}
