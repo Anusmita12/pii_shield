@@ -1,0 +1,48 @@
+import pytest
+
+from indiapii_shield import __version__
+from indiapii_shield.config import ConfigError, Settings
+
+
+def test_package_imports_and_has_version():
+    assert __version__ == "0.1.0"
+
+
+def test_defaults_when_env_is_empty():
+    s = Settings.from_env({})
+    assert s.llm_backend == "ollama"
+    assert s.ollama_base_url == "http://localhost:11434"
+    assert s.ollama_model == "llama3.2:3b"
+    assert s.request_timeout_s == 60.0
+
+
+def test_env_overrides_defaults():
+    s = Settings.from_env(
+        {
+            "INDIAPII_LLM_BACKEND": " Hosted ",
+            "INDIAPII_OLLAMA_BASE_URL": "http://127.0.0.1:9999/",
+            "INDIAPII_OLLAMA_MODEL": "gemma3:1b",
+            "INDIAPII_REQUEST_TIMEOUT_S": "15",
+        }
+    )
+    assert s.llm_backend == "hosted"  # trimmed and lower-cased
+    assert s.ollama_base_url == "http://127.0.0.1:9999"  # trailing slash removed
+    assert s.ollama_model == "gemma3:1b"
+    assert s.request_timeout_s == 15.0
+
+
+def test_unknown_backend_is_rejected():
+    with pytest.raises(ConfigError, match="LLM_BACKEND"):
+        Settings.from_env({"INDIAPII_LLM_BACKEND": "gpt"})
+
+
+@pytest.mark.parametrize("bad", ["abc", "0", "-5"])
+def test_bad_timeout_is_rejected(bad):
+    with pytest.raises(ConfigError, match="REQUEST_TIMEOUT_S"):
+        Settings.from_env({"INDIAPII_REQUEST_TIMEOUT_S": bad})
+
+
+def test_settings_are_immutable():
+    s = Settings.from_env({})
+    with pytest.raises(AttributeError):
+        s.ollama_model = "other"  # type: ignore[misc]

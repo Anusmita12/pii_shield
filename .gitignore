@@ -1,0 +1,26 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Generated data and caches (regenerate with scripts)
+data/generated/
+.cache/
+
+# Node / Next.js (step 8)
+node_modules/
+.next/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
